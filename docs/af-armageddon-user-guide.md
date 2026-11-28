@@ -41,12 +41,12 @@ screenshot is of an older version, without the attitude.
 | Gold | Percent of income per player region | 4 | Each of your regions adds this share of the AI income, 0-100 |
 | Gold | Percent of income per turn | 2 | Each turn of the campaign adds this share of the AI income, 0-100 |
 | Character experience | Experience per turn number | 200 | Multiplied by the turn number, 0-5000 |
-| Character experience | Start turn | 10 | The first turn with this bonus, 1-200 |
-| Unit experience | Start turn | 10 | The first turn with this bonus, 1-200 |
-| Unit experience | Every n-th turn | 2 | How often a unit gets a whole extra rank: 1 is every turn, 3 is only the turns divisible by 3, up to 50. Divided by the bonus multiplier of the culture |
-| Attitude to the player | Penalty per 10 turns | 5 | How much less all the factions like you every 10 turns, 0-50. 0 turns it off |
-| Attitude to the player | Start turn | 20 | The penalty starts growing on this turn, 1-200 |
-| Attitude to the player | Maximum penalty | 60 | The penalty stops growing here, 5-200 |
+| Character experience | Start turn | 5 | The first turn with this bonus, 1-200 |
+| Unit experience | Start turn | 5 | The first turn with this bonus, 1-200 |
+| Unit experience | Every n-th turn | 1 | How often a unit gets a whole extra rank: 1 is every turn, 3 is only the turns divisible by 3, up to 50. Divided by the bonus multiplier of the culture |
+| Attitude to the player | Penalty per 10 turns | 20 | How much less all the factions like you every 10 turns, 0-50. 0 turns it off |
+| Attitude to the player | Start turn | 10 | The penalty starts growing on this turn, 1-200 |
+| Attitude to the player | Maximum penalty | 200 | The penalty stops growing here, 5-200 |
 | Debug | Write a log file | Off | Writes a log, useful for finding problems |
 | Bonus multiplier for cultures | One list for each culture | 1 | 0 to 5: makes the gold and the experience of this culture smaller or bigger, 0 turns its bonuses off |
 
@@ -54,6 +54,15 @@ Each campaign has its own settings, except **Write a log file**, which is the sa
 A change made in a campaign applies to that campaign only, from the next turn of an AI faction.
 In the main menu it applies to the next campaign you start, not to the ones already running. If
 you add the mod to a running campaign, it has the default settings until you change them there.
+
+### After the update to 9.9.1
+
+Version 9.9.1 has new defaults: the character and the unit experience start on turn 5, units
+get a rank every turn, and the attitude to you gets worse by 20 every 10 turns from turn 10, up
+to 200. Your running campaigns keep the values they had. MCT saves all the settings, the default
+ones too, so the main menu may also show the old values. An option whose value isn't the default
+has the revert button (the round arrow) next to it: click it to take the new default, in the
+main menu for new campaigns, in a running campaign for that campaign.
 
 ### After the update to 9.8.0
 
@@ -86,9 +95,10 @@ bundle included. Any other value changes:
 - the gold: multiplied by it;
 - the character experience: multiplied by it;
 - the unit experience: **Every n-th turn** is divided by it and rounded, but it's never less
-  than 1. With the default 2: the multiplier 0.1 gives a rank every 20th turn, 0.25 every 8th
-  turn, 0.5 every 4th turn, 0.75 every 3rd turn, 1 and 1.25 every 2nd turn, 1.5 and more every
-  turn.
+  than 1. With the default 1: the multiplier 0.1 gives a rank every 10th turn, 0.25 every 4th
+  turn, 0.5 every 2nd turn, 0.75 and more every turn, so a multiplier above 1 can't make it
+  faster. With 2: 0.1 every 20th turn, 0.25 every 8th turn, 0.5 every 4th turn, 0.75 every 3rd
+  turn, 1 and 1.25 every 2nd turn, 1.5 and more every turn.
 
 The effect bundle stays the same, and so do the start turns. The multipliers don't change the
 [attitude to you](#attitude-to-you) either, not even 0. To weaken a culture as much as
@@ -121,12 +131,12 @@ The mod never takes gold away.
 
 From the start turn, on each of its turns every character of the faction gets the turn number
 multiplied by **Experience per turn number** and by the bonus multiplier of its culture. With the
-default settings that's 2,000 on turn 10 and 8,800 on turn 44.
+default settings that's 1,000 on turn 5, 2,000 on turn 10 and 8,800 on turn 44.
 
 ### Unit experience
 
 From the start turn, every unit in an army with a general gets one rank, up to rank 9. With the
-default settings that's on every 2nd turn: 10, 12, 14 and so on.
+default settings that's every turn from turn 5.
 
 **Every n-th turn** counts from the start of the campaign, not from the start turn. With 3 and
 the start turn 10, units get a rank on turns 12, 15, 18 and so on. The bonus multiplier of the
@@ -161,8 +171,8 @@ sooner or refuses a treaty.
 penalty = (turn - start turn + 1) × penalty per 10 turns / 10, rounded down, up to the maximum
 ```
 
-With the default settings that's -1 on turn 21, -10 on turn 40, -40 on turn 100, and -60, the
-maximum, from turn 139 on. The game gives the biggest empires -60 of its own, and the two add up.
+With the default settings that's -2 on turn 10, -20 on turn 19, -62 on turn 40, and -200, the
+maximum, from turn 109 on. The game gives the biggest empires -60 of its own, and the two add up.
 
 - It applies to every faction, your allies, your vassals and the factions of your own culture
   included. The bonus multipliers of the cultures don't change it, not even 0.

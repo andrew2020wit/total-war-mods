@@ -130,12 +130,12 @@ defaults from the `settings` table in the script.
 | `regions_percent`                 | slider   | `4`     | Percent of income per player region, 0-100  |
 | `time_percent`                    | slider   | `2`     | Percent of income per turn, 0-100           |
 | `experience_for_character`        | slider   | `200`   | Character XP multiplied by the turn number, 0-5000 |
-| `character_experience_start_turn` | slider   | `10`    | First turn of character XP, 1-200           |
-| `army_experience_start_turn`      | slider   | `10`    | First turn of unit XP, 1-200                |
-| `army_experience_turn_interval`   | slider   | `2`     | Unit XP on every n-th turn, 1-50, before the bonus multiplier |
-| `diplomacy_penalty_per_10_turns`  | slider   | `5`     | Attitude penalty growth per 10 turns, 0-50, 0 is off |
-| `diplomacy_penalty_start_turn`    | slider   | `20`    | First turn the penalty grows, 1-200          |
-| `diplomacy_penalty_max`           | slider   | `60`    | Cap of the penalty, 5-200 in steps of 5      |
+| `character_experience_start_turn` | slider   | `5`     | First turn of character XP, 1-200           |
+| `army_experience_start_turn`      | slider   | `5`     | First turn of unit XP, 1-200                |
+| `army_experience_turn_interval`   | slider   | `1`     | Unit XP on every n-th turn, 1-50, before the bonus multiplier |
+| `diplomacy_penalty_per_10_turns`  | slider   | `20`    | Attitude penalty growth per 10 turns, 0-50, 0 is off |
+| `diplomacy_penalty_start_turn`    | slider   | `10`    | First turn the penalty grows, 1-200          |
+| `diplomacy_penalty_max`           | slider   | `200`   | Cap of the penalty, 5-200 in steps of 5      |
 | `enable_logging`                  | checkbox | `false` | Writes `!!af_armageddon.txt`                |
 | `bonus_multiplier_<culture>`      | dropdown | `'1'`   | `'0'` (off), `'0.1'`, `'0.25'` to `'2'` in steps of 0.25, `'3'`, `'4'`, `'5'`; one per culture, see [What the mod does](#what-the-mod-does) |
 
@@ -149,7 +149,10 @@ value. So a new default reaches only the players who never had the option saved,
 running campaign: `army_experience_turn_interval` became 2 in v9.4.0, and a player who ran an
 older version with MCT kept 1 until v9.8.0 reset it, see [Campaign options](#campaign-options).
 MCT shows its revert button next to such a value. Don't change a default without a note about
-it in the user guide.
+it in the user guide. v9.9.1 changed six of them (the start turns of the experience 10 → 5, the
+unit interval 2 → 1, the attitude penalty 5 per 10 turns from turn 20 up to 60 → 20 from
+turn 10 up to 200): the running campaigns keep the old values, and so does the main menu of a
+player whose MCT has saved them, so the user guide points to the revert button.
 
 Only `enable_logging` is global (`set_is_global(true)`): one value for all campaigns, as the
 log is for finding problems and doesn't change the game. All the other options belong to a
@@ -278,7 +281,9 @@ its option like any other, and it works for the AI factions of that culture.
   rows follow the vanilla scripts and tables read on 2026-11-14 (Kislev's supporters, the
   College of Magic, Oxyotl's diplomacy reward, the Sword of Khaine), but the game still has to
   show where the penalty appears in the diplomacy breakdown, that removing and applying the
-  bundle each turn leaves one bundle, and how the AI reacts to the default values.
+  bundle each turn leaves one bundle, and how the AI reacts to the default values. Only its
+  settings window was seen in the game, on a screenshot of 2026-11-28: the attitude section opens
+  the second column, above Debug and the cultures, as planned.
 
 ## Tests
 

@@ -4,7 +4,7 @@ if not get_mct then
     return
 end
 
-local mod_version = '9.9.0'
+local mod_version = '9.9.1'
 
 local mct_mod = get_mct():register_mod("af_armageddon")
 
@@ -48,7 +48,7 @@ character_start_turn:set_text("Start turn")
 character_start_turn:set_tooltip_text("Characters get experience from this turn on.")
 character_start_turn:slider_set_min_max(1, 200)
 character_start_turn:slider_set_step_size(1)
-character_start_turn:set_default_value(10)
+character_start_turn:set_default_value(5)
 character_start_turn:set_is_global(false)
 
 mct_mod:add_new_section("army_experience", "Unit experience")
@@ -58,7 +58,7 @@ army_start_turn:set_text("Start turn")
 army_start_turn:set_tooltip_text("Units in armies with a general get experience from this turn on.")
 army_start_turn:slider_set_min_max(1, 200)
 army_start_turn:slider_set_step_size(1)
-army_start_turn:set_default_value(10)
+army_start_turn:set_default_value(5)
 army_start_turn:set_is_global(false)
 
 local army_turn_interval = mct_mod:add_new_option("army_experience_turn_interval", "slider")
@@ -66,7 +66,7 @@ army_turn_interval:set_text("Every n-th turn")
 army_turn_interval:set_tooltip_text("1 - every turn, 3 - only turns divisible by 3 (3, 6, 9 ...). Divided by the bonus multiplier of the culture and rounded, but never below 1.")
 army_turn_interval:slider_set_min_max(1, 50)
 army_turn_interval:slider_set_step_size(1)
-army_turn_interval:set_default_value(2)
+army_turn_interval:set_default_value(1)
 army_turn_interval:set_is_global(false)
 
 -- The fourth of six sections: MCT puts three into the first column, so this one opens the second
@@ -77,7 +77,7 @@ diplomacy_penalty:set_text("Penalty per 10 turns")
 diplomacy_penalty:set_tooltip_text("All the factions like the player this much less every 10 turns, from the start turn on. 0 turns it off. The multipliers of the cultures don't change it.")
 diplomacy_penalty:slider_set_min_max(0, 50)
 diplomacy_penalty:slider_set_step_size(1)
-diplomacy_penalty:set_default_value(5)
+diplomacy_penalty:set_default_value(20)
 diplomacy_penalty:set_is_global(false)
 
 local diplomacy_start_turn = mct_mod:add_new_option("diplomacy_penalty_start_turn", "slider")
@@ -85,7 +85,7 @@ diplomacy_start_turn:set_text("Start turn")
 diplomacy_start_turn:set_tooltip_text("The attitude to the player starts getting worse on this turn.")
 diplomacy_start_turn:slider_set_min_max(1, 200)
 diplomacy_start_turn:slider_set_step_size(1)
-diplomacy_start_turn:set_default_value(20)
+diplomacy_start_turn:set_default_value(10)
 diplomacy_start_turn:set_is_global(false)
 
 local diplomacy_max = mct_mod:add_new_option("diplomacy_penalty_max", "slider")
@@ -93,7 +93,7 @@ diplomacy_max:set_text("Maximum penalty")
 diplomacy_max:set_tooltip_text("The penalty stops growing here. For comparison, the Sword of Khaine gives up to 40, the biggest empire 60.")
 diplomacy_max:slider_set_min_max(5, 200)
 diplomacy_max:slider_set_step_size(5)
-diplomacy_max:set_default_value(60)
+diplomacy_max:set_default_value(200)
 diplomacy_max:set_is_global(false)
 
 mct_mod:add_new_section("debug", "Debug")

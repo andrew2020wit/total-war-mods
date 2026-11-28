@@ -313,14 +313,17 @@ end
 
 print('-- unit experience')
 
-check_turns('by default: every 2nd turn from turn 10', { last_turn = 15 }, '10,12,14')
+check_turns('by default: every turn from turn 5', { last_turn = 7 }, '5,6,7')
 
-check_turns('every turn', {
-    settings = { army_experience_turn_interval = 1 },
-    last_turn = 13
-}, '10,11,12,13')
+check_turns('every 2nd turn', {
+    settings = { army_experience_turn_interval = 2 },
+    last_turn = 10
+}, '6,8,10')
 
-check_turns('the old limit of turn 30 is gone', { last_turn = 34 }, '10,12,14,16,18,20,22,24,26,28,30,32,34')
+check_turns('the old limit of turn 30 is gone', {
+    settings = { army_experience_start_turn = 28 },
+    last_turn = 32
+}, '28,29,30,31,32')
 
 check_turns('every 3rd turn, counted from turn 1', {
     settings = { army_experience_start_turn = 1, army_experience_turn_interval = 3 },
@@ -328,14 +331,14 @@ check_turns('every 3rd turn, counted from turn 1', {
 }, '3,6,9')
 
 check_turns('the start turn and the interval work together', {
-    settings = { army_experience_turn_interval = 3 },
+    settings = { army_experience_start_turn = 10, army_experience_turn_interval = 3 },
     last_turn = 22
 }, '12,15,18,21')
 
 check_turns('a changed start turn', {
-    settings = { army_experience_start_turn = 5, army_experience_turn_interval = 1 },
-    last_turn = 7
-}, '5,6,7')
+    settings = { army_experience_start_turn = 8 },
+    last_turn = 10
+}, '8,9,10')
 
 check_turns('experience starts exactly on the start turn', {
     settings = { army_experience_start_turn = 12 },
@@ -343,28 +346,28 @@ check_turns('experience starts exactly on the start turn', {
 }, '12')
 
 check_turns('no experience at the top rank', { last_turn = 12, rank = 9 }, '')
-check_turns('one rank below the top still gets it', { last_turn = 10, rank = 8 }, '10')
+check_turns('one rank below the top still gets it', { last_turn = 5, rank = 8 }, '5')
 check_turns('no experience for an army without a general', { last_turn = 12, no_general = true }, '')
 check_turns('null units are skipped', { last_turn = 12, null_unit = true }, '')
 
 print('-- character experience')
 
-check_character_xp('by default: every turn from turn 10, scaled by the turn', { last_turn = 11 }, '10:2000,11:2200')
+check_character_xp('by default: every turn from turn 5, scaled by the turn', { last_turn = 6 }, '5:1000,6:1200')
 
 check_character_xp('a changed start turn', {
-    settings = { character_experience_start_turn = 5 },
-    last_turn = 6
-}, '5:1000,6:1200')
-
-check_character_xp('it does not depend on the start turn of the units', {
-    settings = { army_experience_start_turn = 20 },
+    settings = { character_experience_start_turn = 10 },
     last_turn = 11
 }, '10:2000,11:2200')
 
+check_character_xp('it does not depend on the start turn of the units', {
+    settings = { army_experience_start_turn = 20 },
+    last_turn = 6
+}, '5:1000,6:1200')
+
 check_turns('the units do not depend on the start turn of the characters', {
     settings = { character_experience_start_turn = 20 },
-    last_turn = 12
-}, '10,12')
+    last_turn = 7
+}, '5,6,7')
 
 print('-- who gets the bonuses')
 
@@ -382,7 +385,8 @@ do
 
     local same = play({ ai_culture = player_culture, last_turn = 10 })
     check('the culture of the player gets all the bonuses',
-        same.gold_count == 10 and same.xp_turns == '10' and same.character_xp == '10:2000'
+        same.gold_count == 10 and same.xp_turns == '5,6,7,8,9,10'
+        and same.character_xp == '5:1000,6:1200,7:1400,8:1600,9:1800,10:2000'
         and same.bundles[10] == 'af_armageddon_effect_bundle_ai_buff_1',
         same.gold_count .. ', ' .. same.xp_turns .. ', ' .. same.character_xp)
 
@@ -456,8 +460,9 @@ do
 
     local result = play({ last_turn = 10 })
     check('an AI faction gets gold every turn', result.gold_count == 10, result.gold_count)
-    check('an AI faction gets unit experience', result.xp_turns == '10', result.xp_turns)
-    check('an AI faction gets character experience', result.character_xp == '10:2000', result.character_xp)
+    check('an AI faction gets unit experience', result.xp_turns == '5,6,7,8,9,10', result.xp_turns)
+    check('an AI faction gets character experience',
+        result.character_xp == '5:1000,6:1200,7:1400,8:1600,9:1800,10:2000', result.character_xp)
     check('an AI faction gets the effect bundle',
         result.bundles[10] == 'af_armageddon_effect_bundle_ai_buff_1', result.bundles[10])
 end
@@ -512,7 +517,11 @@ do
     local in_debt = play({ income = -1000, last_turn = 3, player_regions = 2 })
     check('a negative income gives no gold and takes none', in_debt.gold_count == 0, in_debt.last_gold)
 
-    local in_debt_late = play({ income = -1000, last_turn = 10, settings = { bonus_multiplier_wh_main_grn_greenskins = '5' } })
+    local in_debt_late = play({
+        income = -1000,
+        last_turn = 10,
+        settings = { bonus_multiplier_wh_main_grn_greenskins = '5', character_experience_start_turn = 10 }
+    })
     check('a negative income gives no gold with a big multiplier', in_debt_late.gold_count == 0, in_debt_late.last_gold)
     check('a negative income keeps the other bonuses',
         in_debt_late.character_xp == '10:10000' and in_debt_late.bundles[10] == 'af_armageddon_effect_bundle_ai_buff_1',
@@ -566,33 +575,35 @@ do
 
     check_character_xp('character experience: multiplied by 0.5', {
         settings = greenskins('0.5'),
-        last_turn = 11
-    }, '10:1000,11:1100')
+        last_turn = 6
+    }, '5:500,6:600')
     check_character_xp('character experience: multiplied by 1.75', {
         settings = greenskins('1.75'),
-        last_turn = 11
-    }, '10:3500,11:3850')
+        last_turn = 6
+    }, '5:1750,6:2100')
     check_character_xp('character experience: multiplied by 0.1', {
         settings = greenskins('0.1'),
-        last_turn = 11
-    }, '10:200,11:220')
+        last_turn = 6
+    }, '5:100,6:120')
     check_character_xp('character experience: multiplied by 5', {
         settings = greenskins('5'),
-        last_turn = 11
-    }, '10:10000,11:11000')
+        last_turn = 6
+    }, '5:5000,6:6000')
     check_character_xp('character experience: rounded to an integer', {
         settings = greenskins('0.25', { experience_for_character = 50 }),
-        last_turn = 11
-    }, '10:125,11:138')
+        last_turn = 6
+    }, '5:63,6:75')
     check_character_xp('character experience: the start turn stays', {
         settings = greenskins('2'),
-        last_turn = 10
-    }, '10:4000')
+        last_turn = 5
+    }, '5:2000')
 
-    -- The default interval is 2
+    -- The interval 2 from turn 10, unless other_settings change them: the default 1 can't get shorter
     local function interval_turns(name, multiplier, last_turn, expected, other_settings)
+        local settings = { army_experience_start_turn = 10, army_experience_turn_interval = 2 }
+        for key, value in pairs(other_settings or {}) do settings[key] = value end
         check_turns('unit experience: ' .. name, {
-            settings = greenskins(multiplier, other_settings),
+            settings = greenskins(multiplier, settings),
             last_turn = last_turn
         }, expected)
     end
@@ -614,7 +625,7 @@ do
     interval_turns('the interval never goes below 1', '2', 12, '10,11,12', { army_experience_turn_interval = 1 })
     interval_turns('the interval never goes below 1: 1 / 4 = 0.25', '4', 12, '10,11,12',
         { army_experience_turn_interval = 1 })
-    interval_turns('the start turn stays', '2', 11, '10,11', { army_experience_start_turn = 10 })
+    interval_turns('the start turn stays', '2', 11, '10,11')
 
     local bundles = play({ settings = greenskins('0.25'), last_turn = 40 })
     check('the effect bundle does not depend on the multiplier',
@@ -625,7 +636,7 @@ do
     local logged = play({ settings = greenskins('0.5', { enable_logging = true }), last_turn = 12 })
     check('the log has the multiplier of the gold', logged.log:find('bonus_multiplier: 0.5', 1, true) ~= nil, logged.log)
     check('the log has the interval of the units',
-        logged.log:find('add_xp_to_army, faction: ai, every n-th turn: 4', 1, true) ~= nil, logged.log)
+        logged.log:find('add_xp_to_army, faction: ai, every n-th turn: 2', 1, true) ~= nil, logged.log)
 end
 
 print('-- attitude to the player')
@@ -647,9 +658,9 @@ do
     end
 
     -- Each turn the bundle is applied again: the value of a turn is the one it was applied with
-    check_penalties('by default: 5 per 10 turns from turn 20, up to 60', { last_turn = 150 },
-        { 1, 19, 20, 21, 22, 23, 40, 100, 138, 139, 150 },
-        'none,none,none,-1,-1,-2,-10,-40,-59,-60,-60')
+    check_penalties('by default: 20 per 10 turns from turn 10, up to 200', { last_turn = 150 },
+        { 1, 9, 10, 11, 12, 13, 40, 100, 108, 109, 150 },
+        'none,none,-2,-4,-6,-8,-62,-182,-198,-200,-200')
 
     do
         local _, result = penalty_turns({ last_turn = 150 }, {})
@@ -657,7 +668,7 @@ do
         local effect = bundle and bundle.effects[1]
         check('the bundle has one effect: the vanilla relations with all factions',
             bundle ~= nil and #bundle.effects == 1 and effect.effect == 'wh_main_faction_political_diplomacy_mod'
-            and effect.scope == 'faction_to_faction_own_unseen' and effect.value == -60,
+            and effect.scope == 'faction_to_faction_own_unseen' and effect.value == -200,
             effect and (effect.effect .. ' ' .. effect.scope .. ' ' .. effect.value))
         check('the bundle has no end', bundle ~= nil and bundle.duration == 0, bundle and bundle.duration)
         check('the old bundle is removed before the new one', result.stacked == false)
@@ -666,10 +677,11 @@ do
         check('the player gets no gold', result.gold_count == 150, result.gold_count)
     end
 
+    -- A penalty rounded down to 0 gives no bundle
     check_penalties('the penalty comes from MCT', {
-        settings = { diplomacy_penalty_per_10_turns = 10 },
-        last_turn = 25
-    }, { 19, 20, 21, 25 }, 'none,-1,-2,-6')
+        settings = { diplomacy_penalty_per_10_turns = 5 },
+        last_turn = 13
+    }, { 9, 10, 11, 12, 13 }, 'none,none,-1,-1,-2')
 
     check_penalties('the start turn comes from MCT', {
         settings = { diplomacy_penalty_start_turn = 5, diplomacy_penalty_per_10_turns = 10 },
@@ -684,7 +696,7 @@ do
     check_penalties('50 per 10 turns: 5 per turn', {
         settings = { diplomacy_penalty_per_10_turns = 50, diplomacy_penalty_max = 200 },
         last_turn = 70
-    }, { 20, 21, 59, 60, 70 }, '-5,-10,-200,-200,-200')
+    }, { 10, 11, 49, 50, 70 }, '-5,-10,-200,-200,-200')
 
     do
         local values, result = penalty_turns({ settings = { diplomacy_penalty_per_10_turns = 0 }, last_turn = 150 }, { 150 })
@@ -697,25 +709,25 @@ do
             last_turn = 42
         }, { 40, 41, 42 })
         check('0 during the campaign removes the bundle on the next turn of the player',
-            values == '-10,none,none' and next(result.player_bundles) == nil, values)
+            values == '-62,none,none' and next(result.player_bundles) == nil, values)
     end
 
     check_penalties('a lower maximum during the campaign lowers the penalty', {
         changes = { [41] = { diplomacy_penalty_max = 5 } },
         last_turn = 41
-    }, { 40, 41 }, '-10,-5')
+    }, { 40, 41 }, '-62,-5')
 
     check_penalties('a later start turn during the campaign takes the penalty back', {
         changes = { [41] = { diplomacy_penalty_start_turn = 100 } },
         last_turn = 42
-    }, { 40, 41, 42 }, '-10,none,none')
+    }, { 40, 41, 42 }, '-62,none,none')
 
     check_penalties('the multipliers of the cultures change nothing', {
         settings = { bonus_multiplier_wh_main_emp_empire = '0', bonus_multiplier_wh_main_grn_greenskins = '5' },
         last_turn = 40
-    }, { 40 }, '-10')
+    }, { 40 }, '-62')
 
-    check_penalties('without MCT: the defaults', { no_mct = true, last_turn = 40 }, { 40 }, '-10')
+    check_penalties('without MCT: the defaults', { no_mct = true, last_turn = 40 }, { 40 }, '-62')
 
     do
         local values, result = penalty_turns({
@@ -725,12 +737,12 @@ do
             last_turn = 40
         }, { 40 })
         check('multiplayer: the defaults, only for the first player',
-            values == '-10' and next(result.other_bundles) == nil, values)
+            values == '-62' and next(result.other_bundles) == nil, values)
     end
 
     local logged = play({ settings = { enable_logging = true }, last_turn = 40 })
     check('the log has the penalty',
-        logged.log:find('diplomacy penalty, faction: player, penalty: 10', 1, true) ~= nil, logged.log)
+        logged.log:find('diplomacy penalty, faction: player, penalty: 62', 1, true) ~= nil, logged.log)
 end
 
 print('-- settings')
@@ -788,7 +800,7 @@ do
     for key in pairs(mct_options) do
         check('no option to skip a culture: ' .. key, key:find('^skip_bonuses_') == nil)
     end
-    check('the interval of the units is 2 by default', defaults.army_experience_turn_interval == 2)
+    check('the interval of the units is 1 by default', defaults.army_experience_turn_interval == 1)
 
     check('logging is off by default', defaults.enable_logging == false)
 
@@ -796,18 +808,18 @@ do
     check('the MCT title has the version of the script', mct_title == 'AF Armageddon v' .. version, mct_title)
 end
 
-check_turns('without MCT: the defaults', { no_mct = true, last_turn = 12 }, '10,12')
-check_turns('MCT without this mod: the defaults', { no_mct_mod = true, last_turn = 12 }, '10,12')
+check_turns('without MCT: the defaults', { no_mct = true, last_turn = 6 }, '5,6')
+check_turns('MCT without this mod: the defaults', { no_mct_mod = true, last_turn = 6 }, '5,6')
 
 check_turns('multiplayer: the defaults, not the values of this player', {
     is_mp = true,
     settings = {
         army_experience_start_turn = 1,
-        army_experience_turn_interval = 1,
+        army_experience_turn_interval = 2,
         bonus_multiplier_wh_main_grn_greenskins = '0.5'
     },
-    last_turn = 12
-}, '10,12')
+    last_turn = 6
+}, '5,6')
 
 do
     local result = play({ is_mp = true, other_is_local = true, last_turn = 1, player_regions = 1 })
@@ -815,12 +827,12 @@ do
 end
 
 check_turns('a change applies from the next turn', {
-    changes = { [11] = { army_experience_turn_interval = 1 } },
-    last_turn = 13
-}, '10,11,12,13')
+    changes = { [8] = { army_experience_turn_interval = 3 } },
+    last_turn = 10
+}, '5,6,7,9')
 
 do
-    local off = play({ last_turn = 10 })
+    local off = play({ last_turn = 5 })
     check('no log file by default', off.log == '', off.log)
     check('the log option off: nothing is read for the log', off.rank_reads == 1, off.rank_reads)
 

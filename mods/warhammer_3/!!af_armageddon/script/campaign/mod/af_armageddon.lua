@@ -1,7 +1,7 @@
 -- AF Armageddon, "Total War Warhammer 3" modification
 -- af_armageddon
 
-local mod_version = '9.9.0'
+local mod_version = '9.9.1'
 
 local mct_mod_key = 'af_armageddon'
 
@@ -11,14 +11,14 @@ local settings = {
     regions_percent = 4,
     time_percent = 2,
     experience_for_character = 200,
-    character_experience_start_turn = 10,
-    army_experience_start_turn = 10,
+    character_experience_start_turn = 5,
+    army_experience_start_turn = 5,
     -- 1 - every turn, 3 - only turns divisible by 3 (3, 6, 9 ...), before the bonus multiplier
-    army_experience_turn_interval = 2,
+    army_experience_turn_interval = 1,
     -- How much worse the attitude of all the factions to the player gets in 10 turns, 0 turns it off
-    diplomacy_penalty_per_10_turns = 5,
-    diplomacy_penalty_start_turn = 20,
-    diplomacy_penalty_max = 60
+    diplomacy_penalty_per_10_turns = 20,
+    diplomacy_penalty_start_turn = 10,
+    diplomacy_penalty_max = 200
 }
 
 -- A culture without an option, from another mod or without MCT, gets the bonuses as they are
