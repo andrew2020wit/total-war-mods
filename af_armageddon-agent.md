@@ -62,6 +62,13 @@ renews the **attitude penalty** since v9.9.0: all the factions like the player l
 - The bonus multipliers don't change it: the effect is one value for all the factions, allies,
   vassals and the player's culture included. Per culture it would take own effects in the pack,
   one per culture with its subcultures in `effect_bonus_value_subculture_junctions`.
+- Leaving the vassals out was considered and dropped on 2026-12-11: the game has no such scope
+  or bonus value, and `cm:apply_dilemma_diplomatic_bonus` is only a fading -6..+6. The one way
+  found was a +penalty effect per vassal in the same bundle, through
+  `effect_bonus_value_faction_junctions` (`diplomatic_mod`, like the vanilla
+  `wh2_dlc14_diplomatic_relations_khemri`), with `faction:vassals()`: an effect, a junction row
+  and a loc line for each of the 698 non-rebel vanilla factions of the 29 subcultures, none for
+  the factions of other mods, regenerated after each DLC. Too much for the gain.
 
 The **bonus multiplier** is the `bonus_multiplier_<culture>` option, 0 to 5, by default 1. A
 culture without that option (another mod's, or no MCT, or multiplayer) gets 1, and so does a
