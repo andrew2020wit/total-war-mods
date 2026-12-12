@@ -34,7 +34,7 @@ You can add the mod to a running campaign. Don't remove it afterwards, see
 Open the Mod Configuration Tool window in the game and choose **AF Armageddon**, then **Settings**.
 The version of the mod is shown in its title. The left column holds the gold, the experience and
 the effect bundle, the right one the attitude to you, the log and the bonus multipliers of the
-cultures. The screenshot is of an older version, without the effect bundle and the attitude.
+cultures.
 
 | Section | Option | Default | What it does |
 |---|---|---:|---|
