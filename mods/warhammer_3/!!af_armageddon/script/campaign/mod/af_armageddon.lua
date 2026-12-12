@@ -1,7 +1,7 @@
 -- AF Armageddon, "Total War Warhammer 3" modification
 -- af_armageddon
 
-local mod_version = '9.9.1'
+local mod_version = '9.10.0'
 
 local mct_mod_key = 'af_armageddon'
 
@@ -18,7 +18,9 @@ local settings = {
     -- How much worse the attitude of all the factions to the player gets in 10 turns, 0 turns it off
     diplomacy_penalty_per_10_turns = 20,
     diplomacy_penalty_start_turn = 10,
-    diplomacy_penalty_max = 200
+    diplomacy_penalty_max = 200,
+    -- The turn of the strongest effect bundle, the weaker ones start evenly before it
+    effect_bundle_max_turn = 40
 }
 
 -- A culture without an option, from another mod or without MCT, gets the bonuses as they are
@@ -31,9 +33,6 @@ local effect_bundles = {
     "af_armageddon_effect_bundle_ai_buff_2",
     "af_armageddon_effect_bundle_ai_buff_1",
 }
-
--- 40 day - apply_effect_bundle bundle_ai_buff_5
-local effect_bundles_turns = { 40 , 35, 30, 20, 10 }
 
 -- On the faction of the player, an empty bundle of the pack: the script adds the effect with its value
 local diplomacy_penalty_bundle = "af_armageddon_effect_bundle_diplomacy_penalty"
@@ -147,15 +146,33 @@ local function log_settings()
     log(table.concat(lines, '\n'))
 end
 
+-- The first turn of each bundle, the strongest one first: evenly between 0 and the turn of the strongest
+-- one, rounded up to a whole turn. 40 gives 40, 32, 24, 16, 8; 1 gives the strongest one from turn 1.
+-- Read from the setting each time, so a change applies from the next turn of the faction
+local function get_effect_bundles_turns()
+    local max_turn = get_setting('effect_bundle_max_turn')
+    local count = #effect_bundles
+    local turns = {}
+
+    for i = 1, count do
+        -- A whole quotient is exact in floats too, so ceil doesn't make 32 into 33
+        turns[i] = math.ceil(max_turn * (count - i + 1) / count)
+    end
+
+    return turns
+end
+
 local function get_current_bundle_key(turn)
+    local effect_bundles_turns = get_effect_bundles_turns()
+
     for i = 1, #effect_bundles_turns do
         if turn >= effect_bundles_turns[i] then
             return effect_bundles[i]
-        end 
+        end
     end
 
     return nil
-end    
+end
 
 local function remove_all_effect_bundles(faction_name)
     local faction = cm:get_faction(faction_name)
@@ -170,11 +187,12 @@ end
 local function set_effect_bundle(faction_name)
     local current_bundle_key = get_current_bundle_key(cm:turn_number())
 
+    -- Before the check: a later turn of the strongest bundle can leave a turn without a bundle
+    remove_all_effect_bundles(faction_name)
+
     if not current_bundle_key then
         return
     end
-
-    remove_all_effect_bundles(faction_name)
 
     cm:apply_effect_bundle(current_bundle_key, faction_name, 2)
 end

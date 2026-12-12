@@ -469,33 +469,67 @@ end
 
 print('-- effect bundles')
 
+-- The number of the bundle by turn, 0 for none: '0,1,1,2' is no bundle on turn 1, buff_1 on turns 2 and 3
+local function bundle_numbers(result, turns)
+    local numbers = {}
+    for _, turn in ipairs(turns) do
+        local bundle = result.bundles[turn]
+        numbers[#numbers + 1] = bundle and bundle:match('ai_buff_(%d)$') or '0'
+    end
+    return table.concat(numbers, ',')
+end
+
+local function check_bundles(name, world, turns, expected)
+    local numbers = bundle_numbers(play(world), turns)
+    check(name, numbers == expected, numbers)
+end
+
 do
     local result = play({ last_turn = 41 })
-    local expected = {
-        [8] = 'none',
-        [9] = 'none',
-        [10] = 'af_armageddon_effect_bundle_ai_buff_1',
-        [19] = 'af_armageddon_effect_bundle_ai_buff_1',
-        [20] = 'af_armageddon_effect_bundle_ai_buff_2',
-        [30] = 'af_armageddon_effect_bundle_ai_buff_3',
-        [35] = 'af_armageddon_effect_bundle_ai_buff_4',
-        [39] = 'af_armageddon_effect_bundle_ai_buff_4',
-        [40] = 'af_armageddon_effect_bundle_ai_buff_5',
-        [41] = 'af_armageddon_effect_bundle_ai_buff_5'
-    }
 
-    for turn = 1, 41 do
-        if expected[turn] then
-            local bundle = result.bundles[turn] or 'none'
-            check('the bundle of turn ' .. turn, bundle == expected[turn], bundle)
-        end
-    end
+    -- 40 by default: evenly on turns 8, 16, 24, 32 and 40
+    check('by default: the strongest bundle on turn 40, the others evenly before it',
+        bundle_numbers(result, { 1, 7, 8, 15, 16, 23, 24, 31, 32, 39, 40, 41 }) == '0,0,1,1,2,2,3,3,4,4,5,5',
+        bundle_numbers(result, { 1, 7, 8, 15, 16, 23, 24, 31, 32, 39, 40, 41 }))
 
     local active = {}
     for key in pairs(result.active_bundles) do active[#active + 1] = key end
     check('only the last bundle stays active',
         #active == 1 and active[1] == 'af_armageddon_effect_bundle_ai_buff_5', table.concat(active, ','))
 end
+
+check_bundles('1: the strongest bundle from the first turn', {
+    settings = { effect_bundle_max_turn = 1 },
+    last_turn = 3
+}, { 1, 2, 3 }, '5,5,5')
+
+-- 7 / 5 = 1.4: the bundles start on turns 2, 3, 5, 6 and 7, rounded up
+check_bundles('7: the turns are rounded up', {
+    settings = { effect_bundle_max_turn = 7 },
+    last_turn = 8
+}, { 1, 2, 3, 4, 5, 6, 7, 8 }, '0,1,2,2,3,4,5,5')
+
+check_bundles('200: the turns 40, 80, 120, 160 and 200', {
+    settings = { effect_bundle_max_turn = 200 },
+    last_turn = 201
+}, { 39, 40, 79, 80, 119, 120, 159, 160, 199, 200, 201 }, '0,1,1,2,2,3,3,4,4,5,5')
+
+check_bundles('a change applies from the next turn of the faction, both ways', {
+    changes = { [11] = { effect_bundle_max_turn = 10 }, [13] = { effect_bundle_max_turn = 100 } },
+    last_turn = 20
+}, { 10, 11, 12, 13, 19, 20 }, '1,5,5,0,0,1')
+
+do
+    local later = play({ changes = { [11] = { effect_bundle_max_turn = 100 } }, last_turn = 11 })
+    check('a later turn of the strongest bundle takes the old bundle away at once',
+        next(later.active_bundles) == nil, tostring(next(later.active_bundles)))
+end
+
+check_bundles('without MCT: the default 40', {
+    no_mct = true,
+    settings = { effect_bundle_max_turn = 1 },
+    last_turn = 8
+}, { 7, 8 }, '0,1')
 
 print('-- gold')
 
@@ -748,8 +782,9 @@ end
 print('-- settings')
 
 do
-    check('the sections: three in each column, the cultures last',
-        table.concat(mct_sections, ',') == 'gold,character_experience,army_experience,diplomacy,debug,bonus_multiplier',
+    check('the sections: four in the first column, the attitude opens the second one, the cultures last',
+        table.concat(mct_sections, ',')
+            == 'gold,character_experience,army_experience,effect_bundle,diplomacy,debug,bonus_multiplier',
         table.concat(mct_sections, ','))
 
     local defaults = read_script_defaults()

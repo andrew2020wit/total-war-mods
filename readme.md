@@ -29,6 +29,7 @@ campaigns.
 - gold: the percent of the AI income per player region and per turn;
 - character experience: the amount and the start turn;
 - unit experience: the start turn and the turn interval;
+- effect bundle: the turn of the strongest one;
 - attitude to the player: how fast it gets worse, from which turn and down to what;
 - a log file;
 - a bonus multiplier for each culture, 0 to 5: it multiplies the gold and the character

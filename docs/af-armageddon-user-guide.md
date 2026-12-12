@@ -7,7 +7,7 @@ goes on:
 - gold, which grows with the turn number and with the number of your regions;
 - experience for their characters;
 - experience for the units in their armies;
-- an effect bundle with research, recruitment and growth.
+- an effect bundle with research, recruitment and growth, the strongest one from turn 40 by default.
 
 Every AI faction gets them, the ones of your own culture too: alliances, vassals and wars change
 nothing. Only you and the rebels never get them. In the settings you can make the bonuses
@@ -32,9 +32,9 @@ You can add the mod to a running campaign. Don't remove it afterwards, see
 ![The settings window, with the list of a bonus multiplier open](../imgs/armageddon/arm-settings-9-5.png)
 
 Open the Mod Configuration Tool window in the game and choose **AF Armageddon**, then **Settings**.
-The version of the mod is shown in its title. The left column holds the gold and the experience,
-the right one the attitude to you, the log and the bonus multipliers of the cultures. The
-screenshot is of an older version, without the attitude.
+The version of the mod is shown in its title. The left column holds the gold, the experience and
+the effect bundle, the right one the attitude to you, the log and the bonus multipliers of the
+cultures. The screenshot is of an older version, without the effect bundle and the attitude.
 
 | Section | Option | Default | What it does |
 |---|---|---:|---|
@@ -44,6 +44,7 @@ screenshot is of an older version, without the attitude.
 | Character experience | Start turn | 5 | The first turn with this bonus, 1-200 |
 | Unit experience | Start turn | 5 | The first turn with this bonus, 1-200 |
 | Unit experience | Every n-th turn | 1 | How often a unit gets a whole extra rank: 1 is every turn, 3 is only the turns divisible by 3, up to 50. Divided by the bonus multiplier of the culture |
+| Effect bundle | Turn of the strongest bundle | 40 | The strongest bundle starts on this turn, the weaker ones evenly before it, 1-200. 1 gives the strongest one from the first turn |
 | Attitude to the player | Penalty per 10 turns | 20 | How much less all the factions like you every 10 turns, 0-50. 0 turns it off |
 | Attitude to the player | Start turn | 10 | The penalty starts growing on this turn, 1-200 |
 | Attitude to the player | Maximum penalty | 200 | The penalty stops growing here, 5-200 |
@@ -54,6 +55,13 @@ Each campaign has its own settings, except **Write a log file**, which is the sa
 A change made in a campaign applies to that campaign only, from the next turn of an AI faction.
 In the main menu it applies to the next campaign you start, not to the ones already running. If
 you add the mod to a running campaign, it has the default settings until you change them there.
+
+### After the update to 9.10.0
+
+The turns of the effect bundles are a setting now, **Turn of the strongest bundle**, and the
+weaker bundles start evenly before it. With the default 40 they start on turns 8, 16, 24, 32
+and 40, not 10, 20, 30, 35 and 40 as before. Your running campaigns get the new turns too, from
+the next turn of each AI faction: they didn't have this setting, so they have its default.
 
 ### After the update to 9.9.1
 
@@ -144,20 +152,27 @@ culture divides it, see [Bonus multiplier for cultures](#bonus-multiplier-for-cu
 
 ### Effect bundle
 
-This bonus has no settings, and the bonus multiplier doesn't change it, except 0, which takes
-it away. Each faction has one bundle at a time, the one of the current turn:
+There are five bundles, each one stronger than the one before. Each faction has one bundle at a
+time, the one of the current turn. **Turn of the strongest bundle** is the turn of the fifth
+one, and the others start evenly between the start of the campaign and that turn, rounded up to
+a whole turn. With the default 40:
 
-| From turn | Research rate | Local recruitment capacity | Growth |
-|---:|---:|---:|---:|
-| 10 | +50 | +2 | +20 |
-| 20 | +70 | +4 | +40 |
-| 30 | +100 | +6 | +60 |
-| 35 | +150 | +8 | +80 |
-| 40 | +200 | +10 | +100 |
+| Bundle | From turn | Research rate | Local recruitment capacity | Growth |
+|---:|---:|---:|---:|---:|
+| 1 | 8 | +50 | +2 | +20 |
+| 2 | 16 | +70 | +4 | +40 |
+| 3 | 24 | +100 | +6 | +60 |
+| 4 | 32 | +150 | +8 | +80 |
+| 5 | 40 | +200 | +10 | +100 |
+
+With 100 the bundles start on turns 20, 40, 60, 80 and 100, with 7 on turns 2, 3, 5, 6 and 7,
+and with 1 the strongest bundle is there from the first turn.
 
 Research applies to the faction, recruitment and growth to each of its provinces. The bundle
-lasts two turns and is renewed every turn. A faction of a culture with the multiplier 0 loses it
-at the start of its next turn.
+lasts two turns and is renewed every turn. A change of the setting applies from the next turn of
+each faction, both ways: with a later turn a faction may get a weaker bundle, or none at all
+yet. The bonus multiplier of the culture doesn't change the bundle, except 0: a faction of a
+culture with the multiplier 0 loses it at the start of its next turn.
 
 ## Attitude to you
 
@@ -198,9 +213,10 @@ AF Armageddon was made to be used with **Radious**, and it's compatible with any
 Balance depends on many things: mods, factions, random events, your skills and your style. All
 you can expect is that the difficulty gradually grows.
 
-If it's too hard, lower the two gold percents, move the start turns later or lower the
-multipliers of the strongest cultures, down to 0. If it's too easy, raise the percents, move
-the start turns earlier or raise the multipliers, up to 5.
+If it's too hard, lower the two gold percents, move the start turns and the turn of the strongest
+bundle later or lower the multipliers of the strongest cultures, down to 0. If it's too easy,
+raise the percents, move the start turns and the turn of the strongest bundle earlier or raise
+the multipliers, up to 5.
 
 If the whole world turns against you too soon, lower the penalty per 10 turns or its maximum, or
 move its start turn later. If you want more wars, raise them.

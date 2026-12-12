@@ -4,7 +4,7 @@ if not get_mct then
     return
 end
 
-local mod_version = '9.9.1'
+local mod_version = '9.10.0'
 
 local mct_mod = get_mct():register_mod("af_armageddon")
 
@@ -69,7 +69,18 @@ army_turn_interval:slider_set_step_size(1)
 army_turn_interval:set_default_value(1)
 army_turn_interval:set_is_global(false)
 
--- The fourth of six sections: MCT puts three into the first column, so this one opens the second
+-- The fourth of seven sections: MCT puts ceil(7 / 2) = 4 into the first column, so this one ends it
+mct_mod:add_new_section("effect_bundle", "Effect bundle")
+
+local effect_bundle_max_turn = mct_mod:add_new_option("effect_bundle_max_turn", "slider")
+effect_bundle_max_turn:set_text("Turn of the strongest bundle")
+effect_bundle_max_turn:set_tooltip_text("AI factions get one of five effect bundles, a stronger one as the campaign goes on. This is the turn of the strongest one, the weaker ones start evenly before it: with 40 on turns 8, 16, 24 and 32. 1 gives the strongest one from the first turn.\n\nFrom the weakest bundle to the strongest one:\n- research rate +50 / +70 / +100 / +150 / +200;\n- local recruitment capacity in each province +2 / +4 / +6 / +8 / +10;\n- growth in each province +20 / +40 / +60 / +80 / +100.\n\nThe bonus multiplier of the culture doesn't change the bundle, 0 takes it away.")
+effect_bundle_max_turn:slider_set_min_max(1, 200)
+effect_bundle_max_turn:slider_set_step_size(1)
+effect_bundle_max_turn:set_default_value(40)
+effect_bundle_max_turn:set_is_global(false)
+
+-- The fifth of seven sections: it opens the second column
 mct_mod:add_new_section("diplomacy", "Attitude to the player")
 
 local diplomacy_penalty = mct_mod:add_new_option("diplomacy_penalty_per_10_turns", "slider")

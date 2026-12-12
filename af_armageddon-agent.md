@@ -39,9 +39,14 @@ Bonuses applied per eligible AI faction turn:
   interval is divided by the bonus multiplier of the culture and rounded half up, never below 1:
   `max(1, floor(interval / multiplier + 0.5))`.
 - **Effect bundle** — one of five escalating "ai_buff" effect bundles
-  (`af_armageddon_effect_bundle_ai_buff_1..5`) is applied based on turn number
-  (see `effect_bundles_turns`); older bundles are removed first so only one is active. The
-  bonus multiplier doesn't change it.
+  (`af_armageddon_effect_bundle_ai_buff_1..5`) is applied based on turn number; older bundles
+  are removed first so only one is active, and also on a turn without a bundle, as a later
+  setting can leave one. The bonus multiplier doesn't change it. Since v9.10.0 the turns come
+  from `settings.effect_bundle_max_turn` (`get_effect_bundles_turns`): buff_5 starts on it, and
+  buff_k on `ceil(max_turn * k / 5)`, so 40 gives 8, 16, 24, 32, 40 and 1 gives buff_5 from turn
+  1. Up to v9.9.1 they were fixed at 10, 20, 30, 35, 40. They're computed from the setting on
+  each call, so a change applies from the next turn of the faction, both ways. A whole quotient
+  is exact in single floats too, so `math.ceil` doesn't push 32 to 33.
 
 On the player's own `FactionTurnStart` (the first faction of `cm:get_human_factions()`, see
 [Campaign options](#campaign-options) about multiplayer) the same listener gives no bonuses but
@@ -105,8 +110,9 @@ RPFM (or, for an AI agent, read/edit those two DB tables via RPFM's MCP server �
 
 Current contents of those two tables (all five bundles: `bundle_target: faction`,
 `priority: 1`, `is_global_effect: true`, applied at `advancement_stage:
-start_turn_completed`), scaling from buff 1 (weakest, turn 10+) to buff 5 (strongest,
-turn 40+ — see `effect_bundles_turns` in the script for the turn thresholds):
+start_turn_completed`), scaling from buff 1 (weakest, turn 8+ by default) to buff 5
+(strongest, turn 40+ by default — see `effect_bundle_max_turn` for the turn thresholds). The
+MCT tooltip of `effect_bundle_max_turn` lists these values: update it when the pack changes:
 
 | Effect                                  | Scope                          | buff_1 | buff_2 | buff_3 | buff_4 | buff_5 |
 |------------------------------------------|--------------------------------|-------:|-------:|-------:|-------:|-------:|
@@ -140,6 +146,7 @@ defaults from the `settings` table in the script.
 | `character_experience_start_turn` | slider   | `5`     | First turn of character XP, 1-200           |
 | `army_experience_start_turn`      | slider   | `5`     | First turn of unit XP, 1-200                |
 | `army_experience_turn_interval`   | slider   | `1`     | Unit XP on every n-th turn, 1-50, before the bonus multiplier |
+| `effect_bundle_max_turn`          | slider   | `40`    | First turn of the strongest effect bundle, 1-200, the others evenly before it |
 | `diplomacy_penalty_per_10_turns`  | slider   | `20`    | Attitude penalty growth per 10 turns, 0-50, 0 is off |
 | `diplomacy_penalty_start_turn`    | slider   | `10`    | First turn the penalty grows, 1-200          |
 | `diplomacy_penalty_max`           | slider   | `200`   | Cap of the penalty, 5-200 in steps of 5      |
@@ -225,11 +232,11 @@ its option like any other, and it works for the AI factions of that culture.
   language of the game. A key without text is shown as it is.
 - The section of the cultures is the last one. MCT puts `ceil(n / 2)` sections into the first
   column and the rest into the second, whatever their height (`Settings.lua` of MCT), and the
-  columns scroll. With six sections since v9.9.0 the first column has Gold and both
-  experiences, the second has the attitude to the player, Debug and the long list of the
-  cultures, so the other settings stay in view. The attitude section must stay fourth, and a
-  seventh section would break the split: the first column would get four. The tests check the
-  order. MCT adds its own `default` section only when an option comes before any section, which
+  columns scroll. With seven sections since v9.10.0 the first column has Gold, both
+  experiences and the effect bundle, the second has the attitude to the player, Debug and the
+  long list of the cultures, so the other settings stay in view. The attitude section must stay
+  fifth. An eighth section in the second column keeps the split, a ninth one breaks it: the
+  first column would get five, the attitude included. The tests check the order. MCT adds its own `default` section only when an option comes before any section, which
   isn't the case here.
 
 ## Toolchain
@@ -291,6 +298,8 @@ its option like any other, and it works for the AI factions of that culture.
   bundle each turn leaves one bundle, and how the AI reacts to the default values. Only its
   settings window was seen in the game, on a screenshot of 2026-11-28: the attitude section opens
   the second column, above Debug and the cultures, as planned.
+- v9.10.0, the setting of the bundle turns, hasn't been run in the game either: the new section
+  in the first column and the line breaks (`\n`) in its tooltip still have to be seen there.
 
 ## Tests
 
