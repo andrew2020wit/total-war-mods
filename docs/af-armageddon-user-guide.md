@@ -29,7 +29,7 @@ You can add the mod to a running campaign. Don't remove it afterwards, see
 
 ## Settings
 
-![The settings window, with the list of a bonus multiplier open](../imgs/armageddon/arm-settings-9-5.png)
+![The settings window of version 9.10](../imgs/armageddon/arm-9-10.png)
 
 Open the Mod Configuration Tool window in the game and choose **AF Armageddon**, then **Settings**.
 The version of the mod is shown in its title. The left column holds the gold, the experience and
